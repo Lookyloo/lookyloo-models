@@ -416,6 +416,7 @@ class CaptureSettings(BaseModelDump):
     def empty_str_to_none(cls, data: Any) -> dict[str, Any] | Any:
         if isinstance(data, dict):
             to_return = cls._prepare_dict(data)
+            cls._domain_for_cookies = None
             if to_return.get("url"):
                 # if we have the URL, we can initialize the domain that can then be
                 # used in the cookies, if needed.
