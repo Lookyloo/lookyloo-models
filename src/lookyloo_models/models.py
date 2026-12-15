@@ -44,13 +44,14 @@ def refang(line: str) -> str:
     dirty_line = re.sub(
         r"(\s*)(s?)fxp(s?)\[?:\]?//", r"\1\2ftp\3://", dirty_line, flags=re.IGNORECASE
     )
+    # http(s):// -> https://
     dirty_line = re.sub(
         r"(\s*)\(([-.+a-zA-Z0-9]{1,12})\)\[?:\]?//",
         r"\1\2://",
         dirty_line,
         flags=re.IGNORECASE,
     )
-    return dirty_line
+    return dirty_line.strip()
 
 
 class LookylooModelsException(Exception):
@@ -428,7 +429,8 @@ class CaptureSettings(BaseModelDump):
                         # without a prefix, urlsplit fails.
                         _url = f"http://{_url}"
                     try:
-                        cls._domain_for_cookies = urlsplit(_url).hostname
+                        if h := urlsplit(_url).hostname:
+                            cls._domain_for_cookies = re.sub(r"\s", "", h)
                     except ValueError:
                         logging.getLogger(cls.__name__).warning(f'No hostname in url: {_url}')
             return to_return
@@ -476,10 +478,11 @@ class CaptureSettings(BaseModelDump):
         if isinstance(url, str):
             #  In case we get a defanged url at this stage.
             _url = refang(url)
-            if re.match("(http(s?)|data|file):", _url, re.IGNORECASE):
-                # if the URL starts with any of that, return immediately
-                return _url
-            return f"http://{_url}"
+            if not re.match("(http(s?)|data|file):", _url, re.IGNORECASE):
+                _url = f"http://{_url}"
+            # make sure the hostname doesn't contain spaces
+            sp = urlsplit(_url)
+            return sp._replace(netloc=re.sub(r"\s", "", sp.netloc)).geturl()
         return url
 
     @field_validator("document_name", mode="after")
