@@ -174,7 +174,7 @@ class ProxySettings(BaseModel):
             else:
                 try:
                     # we might be getting a json dump (string) of a dict
-                    return jiter.from_json(data)
+                    return jiter.from_json(data.encode())
                 except ValueError:
                     # not a dump, continue
                     pass
@@ -215,7 +215,7 @@ class Origin(BaseModelDump):
         if isinstance(local_storage, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                local_storage = jiter.from_json(local_storage)
+                local_storage = jiter.from_json(local_storage.encode())
             except ValueError:
                 # local_storage invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid LocalStorage: {local_storage}')
@@ -230,7 +230,7 @@ class Origin(BaseModelDump):
         if isinstance(indexed_db, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                indexed_db = jiter.from_json(indexed_db)
+                indexed_db = jiter.from_json(indexed_db.encode())
             except ValueError:
                 # indexed DB invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid IndexedDB: {indexed_db}')
@@ -245,7 +245,7 @@ class Origin(BaseModelDump):
         if isinstance(opfs, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                opfs = jiter.from_json(opfs)
+                opfs = jiter.from_json(opfs.encode())
             except ValueError:
                 # cookies invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid OPFS: {opfs}')
@@ -285,7 +285,7 @@ class StorageStateSettings(BaseModelDump):
         if isinstance(cookies, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                cookies = jiter.from_json(cookies)
+                cookies = jiter.from_json(cookies.encode())
             except ValueError:
                 # cookies invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid cookies: {cookies}')
@@ -300,7 +300,7 @@ class StorageStateSettings(BaseModelDump):
         if isinstance(origins, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                origins = jiter.from_json(origins)
+                origins = jiter.from_json(origins.encode())
             except ValueError:
                 # origins invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid origine: {origins}')
@@ -315,7 +315,7 @@ class StorageStateSettings(BaseModelDump):
         if isinstance(credentials, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                credentials = jiter.from_json(credentials)
+                credentials = jiter.from_json(credentials.encode())
             except ValueError:
                 # cookies invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid credentials: {credentials}')
@@ -523,7 +523,7 @@ class CaptureSettings(BaseModelDump):
         if isinstance(viewport, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                viewport = jiter.from_json(viewport)
+                viewport = jiter.from_json(viewport.encode())
             except ValueError:
                 # Viewport invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid Viewport: {viewport}')
@@ -538,7 +538,7 @@ class CaptureSettings(BaseModelDump):
         if isinstance(http_credentials, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                http_credentials = jiter.from_json(http_credentials)
+                http_credentials = jiter.from_json(http_credentials.encode())
             except ValueError:
                 # Credentials invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid HTTP Credentials: {http_credentials}')
@@ -553,7 +553,7 @@ class CaptureSettings(BaseModelDump):
         if isinstance(geolocation, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                geolocation = jiter.from_json(geolocation)
+                geolocation = jiter.from_json(geolocation.encode())
             except ValueError:
                 # Geolocation invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid geolocation: {geolocation}')
@@ -623,7 +623,7 @@ class CaptureSettings(BaseModelDump):
         if isinstance(cookies, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                cookies = jiter.from_json(cookies)
+                cookies = jiter.from_json(cookies.encode())
             except ValueError:
                 # Cookies are invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid cookies: {cookies}')
@@ -654,7 +654,7 @@ class CaptureSettings(BaseModelDump):
         if isinstance(storage, str):
             # might be a json dump, try to load it and ignore otherwise
             try:
-                storage = jiter.from_json(storage)
+                storage = jiter.from_json(storage.encode())
             except ValueError:
                 # storage is invalid, ignoring.
                 logging.getLogger(cls.__name__).warning(f'Invalid storage: {storage}')
@@ -677,7 +677,7 @@ class CaptureSettings(BaseModelDump):
                 return None
             try:
                 # is it a json dump?
-                return jiter.from_json(headers)
+                return jiter.from_json(headers.encode())
             except ValueError:
                 # the headers are not a json dump, should be plaintext with newlines
                 new_headers = {}
@@ -719,6 +719,8 @@ class AutoReportSettings(BaseModel):
 
 def _deserialize_json_blobs(blob: Any) -> list[Any] | dict[str, Any] | None:
     if isinstance(blob, (str, bytes)):
+        if isinstance(blob, str):
+            blob = blob.encode()
         if ds := jiter.from_json(blob):
             return ds
         return None
@@ -832,6 +834,8 @@ class LookylooCaptureSettings(CaptureSettings):
             if isinstance(v, BufferedIOBase):
                 v = v.read()
             if isinstance(v, (str, bytes)):
+                if isinstance(v, str):
+                    v = v.encode()
                 cookies = jiter.from_json(v)
             elif isinstance(v, list):
                 cookies = v
