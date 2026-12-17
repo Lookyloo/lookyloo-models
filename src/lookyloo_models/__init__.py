@@ -1,3 +1,4 @@
+from .interactive import InteractiveAction, interactive_action
 from .models import (
     AutoReportSettings,
     CaptureSettings,
@@ -25,6 +26,7 @@ __all__ = [
     "Cookie",
     "GeolocationSettings",
     "HttpCredentialsSettings",
+    "InteractiveAction",
     "LookylooCaptureSettings",
     "LookylooCaptureSettingsError",
     "LookylooModelsException",
@@ -34,4 +36,5 @@ __all__ = [
     "StorageStateSettings",
     "UnexpectedTypeDump",
     "ViewportSettings",
+    "interactive_action",
 ]

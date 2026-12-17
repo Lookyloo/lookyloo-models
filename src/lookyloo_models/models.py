@@ -397,6 +397,9 @@ class CaptureSettings(BaseModelDump):
     with_trusted_timestamps: bool = False
     final_wait: int = 5
 
+    # Live control via PyLacus, independent of the remote desktop backend.
+    interactive: bool = False
+
     # for remote interactive headful sessions
     remote_headfull: bool = False
 
@@ -440,6 +443,11 @@ class CaptureSettings(BaseModelDump):
 
     @model_validator(mode="after")
     def check_capture_element(self) -> CaptureSettings:
+        if self.interactive:
+            if self.remote_headfull or self.depth:
+                raise CaptureSettingsError("Interactive captures require remote_headfull=False and depth=0")
+            if self.general_timeout_in_sec is not None and self.general_timeout_in_sec <= 0:
+                raise CaptureSettingsError("Interactive timeout must be positive")
         # set browser based on UA if not set yet
         if not self.browser:
             if self.user_agent:
