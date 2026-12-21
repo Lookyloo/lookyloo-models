@@ -2,10 +2,34 @@ import unittest
 
 from pydantic import ValidationError
 
-from lookyloo_models import CaptureSettings, CaptureSettingsError, interactive_action
+from lookyloo_models import (
+    CaptureSettings,
+    CaptureSettingsError,
+    InteractiveBatch,
+    interactive_action,
+)
 
 
 class InteractiveModelsTest(unittest.TestCase):
+    def test_batch_round_trip(self) -> None:
+        batch = InteractiveBatch.model_validate({"commands": [
+            {"action": "get_html"}, {"action": "screenshot_element", "selector": "img"}
+        ]})
+        self.assertEqual(InteractiveBatch.model_validate_json(batch.model_dump_json()), batch)
+        self.assertEqual(batch.deadline_ms, 20000)
+        self.assertEqual(InteractiveBatch(commands=batch.commands, timeout_ms=123).deadline_ms, 123)
+
+    def test_invalid_batches(self) -> None:
+        html = {"action": "get_html"}
+        same = {"action": "click", "selector": "button", "command_id": "once"}
+        for payload in [
+            html, {"commands": []}, {"commands": [html] * 33}, {"commands": [same, same]},
+            {"commands": [html, {"action": "evaluate"}]}, {"commands": [{"commands": [html]}]},
+            {"commands": [html], "timeout_ms": 60001}, {"commands": [html], "extra": True},
+        ]:
+            with self.subTest(payload=payload), self.assertRaises(ValidationError):
+                InteractiveBatch.model_validate(payload)
+
     def test_settings_round_trip(self) -> None:
         self.assertFalse(CaptureSettings(url="https://example.test/").interactive)
         settings = CaptureSettings(url="https://example.test/", interactive=True)

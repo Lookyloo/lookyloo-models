@@ -1,4 +1,4 @@
-from .interactive import InteractiveAction, interactive_action
+from .interactive import InteractiveAction, InteractiveBatch, interactive_action
 from .models import (
     AutoReportSettings,
     CaptureSettings,
@@ -27,6 +27,7 @@ __all__ = [
     "GeolocationSettings",
     "HttpCredentialsSettings",
     "InteractiveAction",
+    "InteractiveBatch",
     "LookylooCaptureSettings",
     "LookylooCaptureSettingsError",
     "LookylooModelsException",

@@ -71,3 +71,22 @@ InteractiveAction = Annotated[
     Field(discriminator="action"),
 ]
 interactive_action: TypeAdapter[InteractiveAction] = TypeAdapter(InteractiveAction)
+
+
+class InteractiveBatch(BaseModel):
+    """One ordered request. A single action is a batch of length one."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    commands: list[InteractiveAction] = Field(min_length=1, max_length=32)
+    timeout_ms: int = Field(default=60_000, ge=1, le=60_000)
+
+    @model_validator(mode="after")
+    def unique_commands(self) -> InteractiveBatch:
+        if len({c.command_id for c in self.commands}) != len(self.commands):
+            raise ValueError("Duplicate command ID in batch")
+        return self
+
+    @property
+    def deadline_ms(self) -> int:
+        """Bound queue and execution time, preserving a single command's timeout."""
+        return min(self.timeout_ms, sum(c.timeout_ms for c in self.commands))
