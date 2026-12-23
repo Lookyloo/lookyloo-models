@@ -162,7 +162,9 @@ class ProxySettings(BaseModel):
     server: str
     username: str | None = None
     password: str | None = None
-    bypass: str | None = None
+    # NOTE: playwright accepts a bypass key. It is a terrible idea in lookyloo/lacus context
+    #       as we assume all traffic will go through the proxy and don't validate it further
+    # bypass: str | None = None
 
     @model_validator(mode="before")
     @classmethod
